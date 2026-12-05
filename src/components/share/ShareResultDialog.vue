@@ -154,6 +154,7 @@ import {
   Share, Download, Clock, Position
 } from '@element-plus/icons-vue'
 import { copyToClipboard } from '@/utils/clipboard'
+import { withBase } from '@/utils/base'
 import { localHistory } from '@/utils/localHistory'
 import { useConfigStore } from '@/stores/config'
 import { publicApi } from '@/api/public'
@@ -287,9 +288,9 @@ const open = async (result: ShareResult) => {
 
   // 如果 URL 不包含 #，则添加（适配 hash 路由模式）
   if (!url.includes('#')) {
-    // 如果是相对路径 /share/xxx，转换为完整 URL
+    // 如果是相对路径 /share/xxx，转换为完整 URL（二级路径部署要带站点前缀）
     if (url.startsWith('/')) {
-      url = `${window.location.origin}/#${url}`
+      url = `${window.location.origin}${withBase('/#' + url)}`
     } else {
       // 否则在路径前添加 #
       const pathIndex = url.indexOf('/share/')

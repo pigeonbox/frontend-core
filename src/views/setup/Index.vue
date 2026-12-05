@@ -275,6 +275,7 @@ import { uploadFile } from '@/api/share'
 import { anonymousApi } from '@/api/anonymous'
 import { useUserStore } from '@/stores/user'
 import { resolveSetupToken } from '@/utils/setupToken'
+import { appBase } from '@/utils/base'
 import { setupTokenRequired as capsSetupTokenRequired } from '@/utils/capabilities'
 import { EXPIRE_STYLE_KEYS, EXPIRE_STYLE_I18N_KEYS, type ExpireStyleKey } from '@/config/expireStyles'
 
@@ -322,8 +323,10 @@ const expireStyleOptions = [...EXPIRE_STYLE_KEYS]
 const expireStyleText = (s: string) =>
   t(EXPIRE_STYLE_I18N_KEYS[s as ExpireStyleKey] ?? 'common.forever')
 
-/** 探测到的当前地址（留空时的回退值，也是提示里给用户看的"本机地址"） */
-const detectedOrigin = computed(() => window.location.origin)
+/** 探测到的当前地址（留空时的回退值，也是提示里给用户看的"本机地址"）——
+ *  二级路径部署要带部署前缀，否则首启向导写下的 public_url 缺前缀、
+ *  之后所有分享链接都打到反代根上。 */
+const detectedOrigin = computed(() => window.location.origin + appBase())
 
 const setupForm = reactive({
   adminUsername: '',
