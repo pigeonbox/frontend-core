@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { publicApi, type PublicConfig } from '@/api/public'
+import { appBase } from '@/utils/base'
 import { i18n } from '@/i18n'
 // ⚠️ 别名：store 里对外暴露的 computed 与工具函数同名，直接 import 会**自引用**
 // （const setupTokenRequired = computed(() => setupTokenRequired(...)) ⇒ TDZ 报错）。
@@ -70,7 +71,9 @@ export const useConfigStore = defineStore('config', () => {
   const siteBaseUrl = computed(() => {
     const configured = publicUrl.value.replace(/\/+$/, '')
     if (configured) return configured
-    return typeof window !== 'undefined' ? window.location.origin : ''
+    // 二级路径部署：回退地址必须带部署前缀（wget 命令/交付文本直接拼本站绝对
+    // 路径，缺前缀会打到反代根上 404）；根路径部署 appBase() 为空串，行为不变。
+    return typeof window !== 'undefined' ? window.location.origin + appBase() : ''
   })
 
   // 联邦是否启用（生效值=后端 overlay 后的全局 conf，多副本模式下被强制降级为 false）：

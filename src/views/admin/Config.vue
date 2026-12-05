@@ -362,7 +362,7 @@
             <el-form-item :label="t('admin.configPage.oidc.callback')">
               <!-- 后端发给 IdP 的 redirect_uri = base_url + /api/v1/user/oidc/callback（oidc/service.go RedirectURI）；
                    前端 #/oidc/callback 只是后端 302 的落地页，无需注册 -->
-              <el-input :model-value="`${origin}/api/v1/user/oidc/callback`" readonly />
+              <el-input :model-value="`${origin}${withBase('/api/v1/user/oidc/callback')}`" readonly />
               <span class="field-hint">{{ t('admin.configPage.oidc.callbackHint') }}</span>
             </el-form-item>
             <el-form-item :label="t('admin.configPage.oidc.test')">
@@ -692,6 +692,7 @@ import { ref, computed, watch, onMounted, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Picture, Upload, Download, User, Lock, Message, Connection, SetUp, Folder } from '@element-plus/icons-vue'
+import { withBase } from '@/utils/base'
 import { useI18n } from 'vue-i18n'
 import { THEMES, matchThemePreset, type ThemePreset } from '@/config/themes'
 import { EXPIRE_STYLE_KEYS, EXPIRE_STYLE_I18N_KEYS } from '@/config/expireStyles'

@@ -247,6 +247,7 @@
 
 <script setup lang="ts">
 import { formatFileSize, toLocaleDateTime } from '@/utils/format'
+import { withBase } from '@/utils/base'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -370,12 +371,12 @@ const saveUserInfo = async () => {
 }
 
 const viewShare = (code: string) => {
-  const url = `${window.location.origin}/#/share/${code}`
+  const url = `${window.location.origin}${withBase(`/#/share/${code}`)}`
   window.open(url, '_blank', 'noopener')
 }
 
 const copyShareLink = async (code: string) => {
-  const url = `${window.location.origin}/#/share/${code}`
+  const url = `${window.location.origin}${withBase(`/#/share/${code}`)}`
   const ok = await copyToClipboard(url)
   if (ok) ElMessage.success(t('common.copied'))
   else ElMessage.error(t('common.failed'))

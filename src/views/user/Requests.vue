@@ -113,6 +113,7 @@
 
 <script setup lang="ts">
 import { formatFileSize as formatSize } from '@/utils/format'
+import { withBase } from '@/utils/base'
 import { ref, onMounted, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
@@ -149,7 +150,8 @@ const cardFields = computed(() => [
   { key: 'expire', label: t('request.expireCol') },
 ])
 
-const buildLink = (token: string) => `${window.location.origin}/#/request/${token}`
+const buildLink = (token: string) =>
+  `${window.location.origin}${withBase(`/#/request/${token}`)}`
 
 const load = async () => {
   loadingList.value = true
