@@ -138,6 +138,14 @@ export default {
       wgetE2ENote: 'End-to-end encrypted shares must be decrypted in the browser; command-line direct links do not work',
     },
     getShare: {
+      keypad: {
+        label: 'Pickup code keypad',
+        show: 'Show keypad',
+        hide: 'Hide keypad',
+        backspace: 'Backspace',
+        letters: 'Letter keyboard',
+        digits: 'Numeric keyboard',
+      },
       pickupTitle: 'Enter pickup code / share code',
       autoHint: '6-character pickup codes auto-retrieve; paste share codes / custom codes whole',
       codeLengthInvalid: 'Invalid code length: pickup codes are 6 characters; share codes / custom codes are 3-64 characters',

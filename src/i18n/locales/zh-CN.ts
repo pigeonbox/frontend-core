@@ -137,6 +137,14 @@ export default {
       wgetE2ENote: '端到端加密分享需在浏览器内解密，命令行直链不适用',
     },
     getShare: {
+      keypad: {
+        label: '取件码键盘',
+        show: '打开键盘',
+        hide: '收起键盘',
+        backspace: '退格',
+        letters: '字母键盘',
+        digits: '数字键盘',
+      },
       pickupTitle: '输入取件码 / 分享码',
       autoHint: '取件码 6 位，填满自动取件；分享码/自定义口令请整段粘贴',
       codeLengthInvalid: '码长不合法：取件码为 6 位；分享码/自定义口令为 3-64 位',
