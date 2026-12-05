@@ -19,6 +19,22 @@
         <span v-if="caseHint" class="case-hint">{{ caseHint }}</span>
       </p>
 
+      <!-- 页内九宫格（上游 #483）：粗指针设备默认展开；与系统键盘等价，共用 code -->
+      <button
+        v-if="pickupPhase === 'input'"
+        type="button"
+        class="keypad-toggle"
+        :aria-expanded="keypadOpen"
+        @click="keypadOpen = !keypadOpen"
+      >
+        {{ t(keypadOpen ? 'home.getShare.keypad.hide' : 'home.getShare.keypad.show') }}
+      </button>
+      <CodeKeypad
+        v-if="keypadOpen && pickupPhase === 'input'"
+        @insert="onKeypadInsert"
+        @backspace="onKeypadBackspace"
+      />
+
       <!-- 密码相位：就地输密码（分享要求取件密码时 Peek 预检展开） -->
       <div v-if="pickupPhase === 'needPassword'" class="pickup-password">
         <el-input
@@ -71,6 +87,8 @@ import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Download, Lock } from '@element-plus/icons-vue'
 import CodeBoxes from '@/components/retrieve/CodeBoxes.vue'
+import CodeKeypad from '@/components/retrieve/CodeKeypad.vue'
+import { keypadBackspace, keypadInsert } from '@/utils/codeKeypad'
 import LocalHistoryDialog from '@/components/history/LocalHistoryDialog.vue'
 import { useConfigStore } from '@/stores/config'
 import { usePickup } from '@/composables/usePickup'
@@ -101,6 +119,22 @@ const {
 
 const code = ref('')
 const codeBoxesRef = ref<InstanceType<typeof CodeBoxes>>()
+// 页内九宫格默认只在粗指针（触屏）设备展开；桌面保留系统键盘输入路径
+const keypadOpen = ref(
+  typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,
+)
+
+const onKeypadInsert = (ch: string) => {
+  if (pickupPhase.value !== 'input') return
+  const next = keypadInsert(code.value, ch, PICKUP_LEN)
+  if (next === code.value) return
+  code.value = next
+  if (next.length === PICKUP_LEN) onComplete(next)
+}
+
+const onKeypadBackspace = () => {
+  if (pickupPhase.value === 'input') code.value = keypadBackspace(code.value)
+}
 const passwordInputRef = ref<{ focus: () => void }>()
 const historyDialog = ref<InstanceType<typeof LocalHistoryDialog>>()
 
@@ -277,6 +311,21 @@ defineExpose({
   gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
+}
+
+.keypad-toggle {
+  display: block;
+  margin: 4px auto 0;
+  padding: 2px 8px;
+  border: none;
+  background: none;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.keypad-toggle:hover {
+  color: var(--primary-color);
 }
 
 .pickup-password {

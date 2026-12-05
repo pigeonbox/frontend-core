@@ -138,6 +138,14 @@ export default {
       wgetE2ENote: 'Ende-zu-Ende verschlüsselte Freigaben müssen im Browser entschlüsselt werden; direkte Links auf der Kommandozeile funktionieren nicht',
     },
     getShare: {
+      keypad: {
+        label: 'Abholcode-Tastatur',
+        show: 'Tastatur anzeigen',
+        hide: 'Tastatur ausblenden',
+        backspace: 'Löschen',
+        letters: 'Buchstabentastatur',
+        digits: 'Zifferntastatur',
+      },
       pickupTitle: 'Abholcode / Freigabecode eingeben',
       autoHint: '6-stellige Abholcodes werden automatisch abgeholt; Freigabecodes / eigene Codes vollständig einfügen',
       codeLengthInvalid: 'Ungültige Codelänge: Abholcodes haben 6 Zeichen; Freigabecodes / eigene Codes 3–64 Zeichen',
