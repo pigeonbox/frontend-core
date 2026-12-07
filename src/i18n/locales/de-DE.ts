@@ -73,6 +73,8 @@ export default {
     ctaSend: 'Auch etwas senden',
     cardTitle: {
       get: 'Datei abholen',
+      file: 'Dateien senden',
+      text: 'Text teilen',
       p2p: 'Direktübertragung',
       federation: 'Site-übergreifende Zustellung',
     },

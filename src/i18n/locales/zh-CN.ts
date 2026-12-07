@@ -72,6 +72,8 @@ export default {
     ctaSend: '我也要寄',
     cardTitle: {
       get: '提取文件',
+      file: '文件发送',
+      text: '文本分享',
       p2p: '设备直传',
       federation: '跨站投递',
     },
