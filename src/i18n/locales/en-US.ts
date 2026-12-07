@@ -73,6 +73,8 @@ export default {
     ctaSend: 'Send something too',
     cardTitle: {
       get: 'Retrieve a File',
+      file: 'Send Files',
+      text: 'Share Text',
       p2p: 'Direct Transfer',
       federation: 'Cross-site Delivery',
     },

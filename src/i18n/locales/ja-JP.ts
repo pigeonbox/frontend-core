@@ -73,6 +73,8 @@ export default {
     ctaSend: 'こちらからも送信する',
     cardTitle: {
       get: 'ファイルを受け取る',
+      file: 'ファイルを送信',
+      text: 'テキストを共有',
       p2p: 'ダイレクト転送',
       federation: 'サイト間配送',
     },

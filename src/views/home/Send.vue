@@ -27,7 +27,7 @@
                 <Document v-else />
               </el-icon>
             </div>
-            <h2 class="card-head-title">{{ t(cardTitleKey) }}</h2>
+            <h2 class="card-head-title">{{ cardTitle }}</h2>
           </div>
 
           <!-- 站点公网地址未配置（能力位 public_url_set=false，2026-10-30）：
@@ -177,10 +177,13 @@ const setTab = (tab: 'file' | 'text') => {
 const deliveryPath = ref<DeliveryPath>('box')
 
 // 卡头标题随投递路径走：直连设备时不还挂着「文件发送」；跨站投递同理
-const cardTitleKey = computed(() => {
-  if (deliveryPath.value === 'p2p') return 'home.cardTitle.p2p'
-  if (deliveryPath.value === 'federation') return 'home.cardTitle.federation'
-  return 'home.cardTitle.' + activeTab.value
+// ⚠️ 这里必须用**字面量** t('…')（不要拼 'home.cardTitle.' + activeTab）：
+//    动态拼接的键不在 parity.spec 的字面量扫描里，2026-11-07 的「清死键」
+//    就因此把 cardTitle.file/text 当死键删了，线上渲染出裸键 home.cardTitle.file。
+const cardTitle = computed(() => {
+  if (deliveryPath.value === 'p2p') return t('home.cardTitle.p2p')
+  if (deliveryPath.value === 'federation') return t('home.cardTitle.federation')
+  return activeTab.value === 'file' ? t('home.cardTitle.file') : t('home.cardTitle.text')
 })
 
 const shareResultDialog = ref<InstanceType<typeof ShareResultDialog> | null>(null)
