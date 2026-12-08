@@ -7,6 +7,10 @@ on:
   # ref=目标 tag 重跑）；ref=目标 tag
   workflow_dispatch: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -16,6 +20,7 @@ jobs:
     # 依赖(匿名 https,CI/本地构建免 git 免 registry,版本钉定与 tag 对齐;
     # 与 contracts 的 gen-ts tgz 同模式)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

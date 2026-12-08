@@ -33,3 +33,23 @@ export function toLocaleDateTime(
   if (Number.isNaN(d.getTime())) return opts.fallback ?? '-'
   return d.toLocaleString(opts.locale ?? 'zh-CN')
 }
+
+/**
+ * 判断分享是否已过期（frontend-core#152 ①）。
+ *
+ * 1. 优先采信服务端给出的权威布尔字段 is_expired（避免客户端/服务端时区不一致）；
+ * 2. 否则仅当 expired_at 显式携带时区信息（Z 或 ±HH:MM / ±HHMM）时才按绝对时间比较；
+ *    不带时区的本地时间字符串无法推导服务端时区，宁可不高亮也不跨区误判。
+ */
+const TZ_SUFFIX_RE = /(?:Z|[+-]\d{2}:?\d{2})$/i
+
+export function isShareExpired(
+  row: { is_expired?: boolean; expired_at?: string | null },
+  nowMs = Date.now()
+): boolean {
+  if (typeof row.is_expired === 'boolean') return row.is_expired
+  const raw = row.expired_at?.trim()
+  if (!raw || !TZ_SUFFIX_RE.test(raw)) return false
+  const ts = Date.parse(raw.replace(' ', 'T'))
+  return Number.isFinite(ts) && ts < nowMs
+}

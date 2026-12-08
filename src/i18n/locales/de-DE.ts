@@ -358,6 +358,7 @@ export default {
     interrupted: 'Download unterbrochen ({percent}% gespeichert). „Download fortsetzen“ klicken, um an der Unterbrechung fortzufahren',
     interruptedUnknown: 'Download unterbrochen. „Download fortsetzen“ klicken, um es erneut zu versuchen',
     resume: 'Download fortsetzen',
+    tooLargeToDecrypt: 'Verschlüsselte Datei überschreitet das Browser-Entschlüsselungslimit ({limit})',
   },
   network: {
     offline: 'Netzwerk getrennt — Übertragungen schlagen fehl; nach Wiederherstellung können Sie fortfahren',

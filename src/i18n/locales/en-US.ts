@@ -358,6 +358,7 @@ export default {
     interrupted: 'Download interrupted ({percent}% saved). Click "Resume download" to continue from the breakpoint',
     interruptedUnknown: 'Download interrupted. Click "Resume download" to retry',
     resume: 'Resume download',
+    tooLargeToDecrypt: 'Encrypted file exceeds the browser decryption limit ({limit}) and cannot be decrypted in-page',
   },
   network: {
     offline: 'Network disconnected — transfers will fail; you can continue once it is back',
