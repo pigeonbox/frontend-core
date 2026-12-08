@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   MEMORY_SINK_LIMIT,
   DownloadCancelledError,
+  DownloadTransformTooLargeError,
   computeProgress,
   download,
   parseContentDispositionFilename,
@@ -274,5 +275,83 @@ describe('download', () => {
     await expect(
       download({ url: '/x', filename: 'a.txt', signal: controller.signal }, env),
     ).rejects.toBeInstanceOf(DownloadCancelledError)
+  })
+
+  it('E2E（带 transform）+ fs 环境 ⇒ 强制走 blob、不调 pickTarget、落盘内容为解密明文（frontend-core#151）', async () => {
+    const pickTarget = vi.fn(async () => ({
+      writable: { write: vi.fn(async () => {}), close: vi.fn(async () => {}) },
+      remove: vi.fn(async () => {}),
+    }))
+    const saveBlob = vi.fn()
+    const nativeDownload = vi.fn()
+    const transform = vi.fn(async (buf: ArrayBuffer) => {
+      const cipher = new TextDecoder().decode(buf)
+      expect(cipher).toBe('ENCRYPTED-PAYLOAD')
+      return new TextEncoder().encode('DECRYPTED-PLAIN').buffer
+    })
+    const env = baseEnv({
+      hasFsApi: true,
+      pickTarget,
+      saveBlob,
+      nativeDownload,
+      fetchImpl: vi.fn(async () => chunkedResponse(['ENCRYPTED-PAYLOAD'], 17)) as unknown as typeof fetch,
+    })
+    const out = await download({ url: '/x', filename: 'secret.txt', transform }, env)
+    expect(out.sink).toBe('blob')
+    expect(out.handedOff).toBe(false)
+    expect(pickTarget).not.toHaveBeenCalled()
+    expect(nativeDownload).not.toHaveBeenCalled()
+    expect(transform).toHaveBeenCalledTimes(1)
+    expect(saveBlob).toHaveBeenCalledTimes(1)
+    const savedBlob = saveBlob.mock.calls[0]![0] as Blob
+    expect(await savedBlob.text()).toBe('DECRYPTED-PLAIN')
+  })
+
+  it('E2E（带 transform）+ 已知体积超限 ⇒ 抛 DownloadTransformTooLargeError，不交回原生下载（frontend-core#151）', async () => {
+    const nativeDownload = vi.fn()
+    const saveBlob = vi.fn()
+    const big = 'x'.repeat(1024)
+    const env = baseEnv({
+      hasFsApi: true,
+      pickTarget: vi.fn(),
+      saveBlob,
+      nativeDownload,
+      memoryLimit: 4 * 1024,
+      fetchImpl: vi.fn(async () => chunkedResponse(Array.from({ length: 10 }, () => big), 10 * 1024)) as unknown as typeof fetch,
+    })
+    await expect(
+      download({ url: '/x', filename: 'big.bin', transform: async (b) => b }, env),
+    ).rejects.toBeInstanceOf(DownloadTransformTooLargeError)
+    expect(nativeDownload).not.toHaveBeenCalled()
+    expect(saveBlob).not.toHaveBeenCalled()
+  })
+
+  it('E2E（带 transform）+ 未知体积流式超限 ⇒ 抛 DownloadTransformTooLargeError，不交回原生下载', async () => {
+    const nativeDownload = vi.fn()
+    const saveBlob = vi.fn()
+    const big = 'x'.repeat(1024)
+    const env = baseEnv({
+      saveBlob,
+      nativeDownload,
+      memoryLimit: 4 * 1024,
+      fetchImpl: vi.fn(async () => chunkedResponse(Array.from({ length: 10 }, () => big))) as unknown as typeof fetch,
+    })
+    await expect(
+      download({ url: '/x', filename: 'big-stream.bin', transform: async (b) => b }, env),
+    ).rejects.toBeInstanceOf(DownloadTransformTooLargeError)
+    expect(nativeDownload).not.toHaveBeenCalled()
+    expect(saveBlob).not.toHaveBeenCalled()
+  })
+
+  it('E2E（带 transform）+ 首次 fetch 失败 ⇒ 抛错，不降级原生下载', async () => {
+    const nativeDownload = vi.fn()
+    const env = baseEnv({
+      nativeDownload,
+      fetchImpl: vi.fn(async () => { throw new TypeError('Failed to fetch') }) as unknown as typeof fetch,
+    })
+    await expect(
+      download({ url: '/x', filename: 'secret.bin', transform: async (b) => b }, env),
+    ).rejects.toThrow('Failed to fetch')
+    expect(nativeDownload).not.toHaveBeenCalled()
   })
 })

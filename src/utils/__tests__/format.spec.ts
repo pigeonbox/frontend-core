@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatFileSize, formatDateTime, toLocaleDateTime } from '../format'
+import { formatFileSize, formatDateTime, isShareExpired, toLocaleDateTime } from '../format'
 
 describe('formatFileSize', () => {
   it('零/负/NaN/字符串零 → 0 B', () => {
@@ -50,5 +50,26 @@ describe('toLocaleDateTime（族 B·本地解析）', () => {
   it('非法日期串回退 fallback 而非 Invalid Date', () => {
     expect(toLocaleDateTime('not-a-date')).toBe('-')
     expect(toLocaleDateTime('not-a-date', { fallback: 'x' })).toBe('x')
+  })
+})
+
+describe('isShareExpired（时区安全过期判定，frontend-core#152）', () => {
+  const nowUtc = Date.parse('2026-12-08T12:00:00Z')
+
+  it('优先采信服务端 is_expired 布尔值', () => {
+    expect(isShareExpired({ is_expired: true, expired_at: '2099-01-01 00:00:00' }, nowUtc)).toBe(true)
+    expect(isShareExpired({ is_expired: false, expired_at: '2000-01-01 00:00:00' }, nowUtc)).toBe(false)
+  })
+
+  it('带时区 RFC3339：跨时区（UTC 服务端 + UTC+8 浏览器）距到期 4h 未过期、已到期 4h 已过期', () => {
+    expect(isShareExpired({ expired_at: '2026-12-08T16:00:00Z' }, nowUtc)).toBe(false)
+    expect(isShareExpired({ expired_at: '2026-12-08T08:00:00Z' }, nowUtc)).toBe(true)
+    expect(isShareExpired({ expired_at: '2026-12-08T24:00:00+08:00'.replace('24:', '23:') }, nowUtc)).toBe(false)
+    expect(isShareExpired({ expired_at: '2026-12-08T16:00:00+08:00' }, nowUtc)).toBe(true)
+  })
+
+  it('不带时区的本地串不按浏览器时区猜判（防止 UTC vs UTC+8 偏移 8 小时误标红）', () => {
+    expect(isShareExpired({ expired_at: '2026-12-08 08:00:00' }, nowUtc)).toBe(false)
+    expect(isShareExpired({ expired_at: '' }, nowUtc)).toBe(false)
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { presignApi } from '../presign'
 
 describe('presignApi.isOk', () => {
@@ -23,5 +23,15 @@ describe('presignApi.computeFileHash', () => {
     const file = new File(['x'], 'big.bin')
     const hash = await presignApi.computeFileHash(file, 0)
     expect(hash).toBe('')
+  })
+
+  it('走分片增量哈希而非整文件 file.arrayBuffer()（frontend-core#152 ②）', async () => {
+    const file = new File(['hello'], 'stream.txt')
+    const spy = vi.spyOn(file, 'arrayBuffer').mockImplementation(() => {
+      throw new Error('不应整文件读入内存')
+    })
+    const hash = await presignApi.computeFileHash(file)
+    expect(hash).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824')
+    expect(spy).not.toHaveBeenCalled()
   })
 })

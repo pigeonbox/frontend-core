@@ -358,6 +358,7 @@ export default {
     interrupted: 'ダウンロードが中断しました（{percent}%保存済み）。「ダウンロードを再開」で続きを取得',
     interruptedUnknown: 'ダウンロードが中断しました。「ダウンロードを再開」で再試行',
     resume: 'ダウンロードを再開',
+    tooLargeToDecrypt: '暗号化ファイルがブラウザの復号上限（{limit}）を超えているため復号できません',
   },
   network: {
     offline: 'ネットワークが切断されました——転送は失敗します。復帰後に続行できます',

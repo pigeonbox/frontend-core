@@ -357,6 +357,7 @@ export default {
     interrupted: '下载已中断（已保存 {percent}%），点「继续下载」从断点续传',
     interruptedUnknown: '下载已中断，点「继续下载」重试',
     resume: '继续下载',
+    tooLargeToDecrypt: '加密文件超过浏览器解密上限（{limit}），无法直接解密下载',
   },
   network: {
     offline: '网络已断开——传输会失败，恢复后可继续',

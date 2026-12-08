@@ -12,6 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # action pin 门禁（frontend-core#90）：判据脚本为 hub pigeonbox/pigeonbox
@@ -106,10 +107,17 @@ jobs:
             echo "::error::neutral 构建产物出现平台代码"
             exit 1
           fi
+      - name: 禁止随包陈旧 openapi.json 快照（frontend-core#152）
+        run: |
+          if [ -e dist/openapi.json ] || [ -e public/openapi.json ]; then
+            echo "::error::不得在 public/ 或 dist/ 中打包静态 openapi.json（/openapi.json 应由后端运行时生成）"
+            exit 1
+          fi
 
   typecheck-latest:
     name: 类型检查（最新 vue-tsc，前瞻探针）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -137,6 +145,7 @@ jobs:
   e2e:
     name: 浏览器级 E2E（Playwright）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -179,6 +188,7 @@ jobs:
   e2e-mutation:
     name: E2E 变异自证（判据牙齿复核）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

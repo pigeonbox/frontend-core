@@ -202,7 +202,7 @@
 
         <el-table-column prop="expired_at" :label="t('admin.filesPage.colExpiresAt')" width="170">
           <template #default="{ row }">
-            <div :class="['expire-time', { expired: isExpired(row.expired_at) }]">
+            <div :class="['expire-time', { expired: isExpired(row) }]">
               {{ formatDate(row.expired_at) }}
             </div>
           </template>
@@ -289,7 +289,7 @@
         </template>
         <template #created_at="{ row }">{{ formatDate(row.created_at) }}</template>
         <template #expired_at="{ row }">
-          <div :class="['expire-time', { expired: isExpired(row.expired_at) }]">{{ formatDate(row.expired_at) }}</div>
+          <div :class="['expire-time', { expired: isExpired(row) }]">{{ formatDate(row.expired_at) }}</div>
         </template>
         <template #actions="{ row }">
           <template v-if="row.deleted">
@@ -379,7 +379,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatFileSize, toLocaleDateTime as formatDate } from '@/utils/format'
+import { formatFileSize, isShareExpired, toLocaleDateTime as formatDate } from '@/utils/format'
 import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
@@ -464,14 +464,8 @@ const fetchFiles = () => reload()
 
 
 
-const isExpired = (dateStr: string): boolean => {
-  if (!dateStr) return false
-  try {
-    return new Date(dateStr.replace(' ', 'T')) < new Date()
-  } catch {
-    return false
-  }
-}
+const isExpired = (row: { is_expired?: boolean; expired_at?: string | null }): boolean =>
+  isShareExpired(row)
 
 const statusLabel = (status: string): string => {
   switch (status) {

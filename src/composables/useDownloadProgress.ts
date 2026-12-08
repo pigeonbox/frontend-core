@@ -3,11 +3,13 @@ import {
   download,
   DownloadCancelledError,
   DownloadInterruptedError,
+  DownloadTransformTooLargeError,
   type DownloadOutcome,
   type DownloadPhase,
   type DownloadRequest,
   type DownloadResumeState,
 } from '@/utils/downloader'
+import { formatFileSize } from '@/utils/format'
 
 /**
  * UI 侧的阶段：**'idle' = 还没开始**（下载器自身的 'preparing' 是「已开始、在准备」）。
@@ -100,6 +102,8 @@ export function useDownloadProgress(t: (key: string, params?: Record<string, str
             : e.resume
               ? t('download.interruptedUnknown')
               : t('download.failed')
+      } else if (e instanceof DownloadTransformTooLargeError) {
+        error.value = t('download.tooLargeToDecrypt', { limit: formatFileSize(e.limitBytes) })
       } else {
         error.value = t('download.failed')
       }

@@ -126,6 +126,22 @@ export class DownloadInterruptedError extends Error {
 }
 
 /**
+ * 带 transform（E2E 解密）的文件超出内存解密上限（frontend-core#151）。
+ * 绝不交回浏览器原生下载（原生下载会把原始密文落盘且不解密）。
+ */
+export class DownloadTransformTooLargeError extends Error {
+  code = -3
+  bytes: number
+  limitBytes: number
+  constructor(bytes: number, limitBytes: number) {
+    super(`File too large to decrypt in memory (${bytes} > ${limitBytes})`)
+    this.name = 'DownloadTransformTooLargeError'
+    this.bytes = bytes
+    this.limitBytes = limitBytes
+  }
+}
+
+/**
  * 解析 Content-Range 的总字节数：`bytes 5-10/11` → 11；416 形态的星号总长
  * （`bytes *` 与 `/11` 拼合，注释里不能直写星斜杠——会把本注释提前闭合）→ 11。
  * 解析不了返回 null（调用方回退到「已收 + Content-Length」推算）。
@@ -339,10 +355,14 @@ export async function download(req: DownloadRequest, env?: Partial<DownloaderEnv
   // ① fs 档：保存目标必须在用户手势的同步链内取（transient activation）
   //    先报一次 preparing：保存对话框可能停留很久，UI 需要有「准备中」的反馈
   //    断点续传时句柄由上一轮携带 ⇒ 不再弹保存框（弹了反而会另起/截断文件）
+  //    ⚠️ 带 transform（E2E 解密）时强制走内存 blob 档（frontend-core#151）：
+  //    流式写盘会把原始密文直接落盘而跳过解密，断点续传也不得保留写盘句柄。
   report(true)
 
-  let target: FsTarget | null = req.resume?.target ?? null
-  if (!target && e.hasFsApi && e.pickTarget) {
+  const hasTransform = Boolean(req.transform)
+  const memLimit = e.memoryLimit ?? MEMORY_SINK_LIMIT
+  let target: FsTarget | null = hasTransform ? null : (req.resume?.target ?? null)
+  if (!hasTransform && !target && e.hasFsApi && e.pickTarget) {
     try {
       target = await e.pickTarget(req.filename)
     } catch (err) {
@@ -423,8 +443,12 @@ export async function download(req: DownloadRequest, env?: Partial<DownloaderEnv
         if (await backoffOnce()) continue downloadLoop
         throw interrupt()
       }
-      // 首次 fetch 失败：降级交回浏览器原生下载（既有语义）
+      // 首次 fetch 失败：非加密分享降级交回浏览器原生下载；带 transform（E2E 解密）
+      // 严禁交回原生下载（会把密文原样存盘且不提示解密失败，frontend-core#151）。
       await cleanupFs()
+      if (hasTransform) {
+        throw err
+      }
       phase = 'handed-off'
       report(true)
       e.nativeDownload(url, req.filename)
@@ -467,11 +491,17 @@ export async function download(req: DownloadRequest, env?: Partial<DownloaderEnv
     const serverName = parseContentDispositionFilename(resp.headers.get('Content-Disposition'))
     if (serverName) finalName = serverName
 
-    sink = target ? 'fs' : pickSink(false, total, e.memoryLimit ?? MEMORY_SINK_LIMIT)
+    sink = target ? 'fs' : pickSink(false, total, memLimit)
 
-    // 体积已知超限（且无文件系统 API）⇒ 立刻交回浏览器原生下载：
-    // 不占用本页内存，也不必在本页把同一份数据再下一遍。
+    // 体积已知超限（且无文件系统 API，或带 transform 无法流式写盘）：
+    // - 普通分享：立刻交回浏览器原生下载，不占内存也不重复下载；
+    // - 带 transform（E2E 解密）：严禁交回原生下载（会落盘密文，frontend-core#151），
+    //   直接抛可展示的体积超限错误。
     if (sink === 'native') {
+      if (hasTransform) {
+        await resp.body?.cancel().catch(() => {})
+        throw new DownloadTransformTooLargeError(total, memLimit)
+      }
       phase = 'handed-off'
       report(true)
       e.nativeDownload(url, req.filename)
@@ -502,9 +532,12 @@ export async function download(req: DownloadRequest, env?: Partial<DownloaderEnv
           } else {
             chunks.push(value)
             accumulated += value.byteLength
-            if (sink === 'blob' && accumulated > (e.memoryLimit ?? MEMORY_SINK_LIMIT)) {
-              // 内存档撑不住 ⇒ 丢弃缓冲、降级原生（不落半截文件）
+            if (sink === 'blob' && accumulated > memLimit) {
+              // 内存档撑不住 ⇒ 取消流并丢弃缓冲；带 transform 严禁降级原生（frontend-core#151）
               await reader.cancel().catch(() => {})
+              if (hasTransform) {
+                throw new DownloadTransformTooLargeError(accumulated, memLimit)
+              }
               phase = 'handed-off'
               report(true)
               e.nativeDownload(url, req.filename)
@@ -515,6 +548,9 @@ export async function download(req: DownloadRequest, env?: Partial<DownloaderEnv
         }
       }
     } catch (err) {
+      if (err instanceof DownloadTransformTooLargeError) {
+        throw err
+      }
       if (isAbortLike(err) || req.signal?.aborted) {
         await cleanupFs()
         throw new DownloadCancelledError()
