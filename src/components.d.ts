@@ -14,6 +14,7 @@ declare module 'vue' {
     BeamEntryCard: typeof import('./components/share/BeamEntryCard.vue')['default']
     BrandLogo: typeof import('./components/BrandLogo.vue')['default']
     CodeBoxes: typeof import('./components/retrieve/CodeBoxes.vue')['default']
+    CodeKeypad: typeof import('./components/retrieve/CodeKeypad.vue')['default']
     DeliveryPathSelector: typeof import('./components/share/DeliveryPathSelector.vue')['default']
     DownloadButton: typeof import('./components/download/DownloadButton.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']

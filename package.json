@@ -14,32 +14,32 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "@noble/ciphers": "^2.4.0",
-    "@noble/hashes": "^2.5.0",
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.1",
     "@pigeonbox/contracts": "https://github.com/pigeonbox/contracts/releases/download/v0.27.0/pigeonbox-contracts-0.27.0.tgz",
     "axios": "1.22.0",
-    "element-plus": "2.14.9",
-    "highlight.js": "11.12.0",
+    "element-plus": "2.14.10",
+    "highlight.js": "11.13.0",
     "pdfjs-dist": "6.5.438",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "qrcode": "^1.5.4",
     "swagger-ui-dist": "5.36.0",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-i18n": "^11.5.2",
-    "vue-router": "^5.5.1"
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/tsconfig": "^0.9.1",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "typescript": "~6.0.3",
     "unplugin-vue-components": "^32.1.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "vue-tsc": "3.4.1"
+    "vue-tsc": "3.4.3"
   },
   "description": "PigeonBox 公共前端(core):平台无关应用 + 宿主适配器 SPI;平台实现见各壳仓(frontend 等)",
   "files": [
